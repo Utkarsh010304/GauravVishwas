@@ -1,15 +1,44 @@
 import * as THREE from "three";
 import gsap from "gsap";
 
+// Every timeline created here is tracked so it can be killed (and its
+// ScrollTrigger reverted) before being rebuilt. Without this, each call --
+// character load, React StrictMode's second mount, every resize -- stacked
+// another full set of identical ScrollTriggers on top of the old ones.
+let timelines: gsap.core.Timeline[] = [];
+
+const track = (tl: gsap.core.Timeline) => {
+  timelines.push(tl);
+  return tl;
+};
+
+export function clearScrollTimelines() {
+  timelines.forEach((tl) => {
+    tl.scrollTrigger?.kill(true);
+    tl.kill();
+  });
+  timelines = [];
+}
+
+// One shared flicker value for the monitor light. It used to be a new
+// setInterval per call that was never cleared.
+let flickerIntensity = 0;
+let flickerInterval: number | undefined;
+const startFlicker = () => {
+  if (flickerInterval === undefined) {
+    flickerInterval = window.setInterval(() => {
+      flickerIntensity = Math.random();
+    }, 200);
+  }
+};
+
 export function setCharTimeline(
   character: THREE.Object3D<THREE.Object3DEventMap> | null,
   camera: THREE.PerspectiveCamera
 ) {
-  let intensity: number = 0;
-  setInterval(() => {
-    intensity = Math.random();
-  }, 200);
-  const tl1 = gsap.timeline({
+  clearScrollTimelines();
+  startFlicker();
+  const tl1 = track(gsap.timeline({
     scrollTrigger: {
       trigger: ".landing-section",
       start: "top top",
@@ -17,8 +46,8 @@ export function setCharTimeline(
       scrub: true,
       invalidateOnRefresh: true,
     },
-  });
-  const tl2 = gsap.timeline({
+  }));
+  const tl2 = track(gsap.timeline({
     scrollTrigger: {
       trigger: ".about-section",
       start: "center 55%",
@@ -26,8 +55,8 @@ export function setCharTimeline(
       scrub: true,
       invalidateOnRefresh: true,
     },
-  });
-  const tl3 = gsap.timeline({
+  }));
+  const tl3 = track(gsap.timeline({
     scrollTrigger: {
       trigger: ".whatIDO",
       start: "top top",
@@ -35,7 +64,7 @@ export function setCharTimeline(
       scrub: true,
       invalidateOnRefresh: true,
     },
-  });
+  }));
   let screenLight: any, monitor: any;
   character?.children.forEach((object: any) => {
     if (object.name === "Plane004") {
@@ -52,15 +81,18 @@ export function setCharTimeline(
       object.material.transparent = true;
       object.material.opacity = 0;
       object.material.emissive.set("#C8BFFF");
-      gsap.timeline({ repeat: -1, repeatRefresh: true }).to(object.material, {
-        emissiveIntensity: () => intensity * 8,
-        duration: () => Math.random() * 0.6,
-        delay: () => Math.random() * 0.1,
-      });
+      track(gsap.timeline({ repeat: -1, repeatRefresh: true })).to(
+        object.material,
+        {
+          emissiveIntensity: () => flickerIntensity * 8,
+          duration: () => Math.random() * 0.6,
+          delay: () => Math.random() * 0.1,
+        }
+      );
       screenLight = object;
     }
   });
-  let neckBone = character?.getObjectByName("spine005");
+  const neckBone = character?.getObjectByName("spine005");
   if (window.innerWidth > 1024) {
     if (character) {
       tl1
@@ -83,6 +115,15 @@ export function setCharTimeline(
           ".character-model",
           { pointerEvents: "inherit" },
           { pointerEvents: "none", x: "-12%", delay: 2, duration: 5 },
+          0
+        )
+        // .character-model is permanently click-through (Landing.css), so the
+        // face-hover circle has to be switched off here instead, on the same
+        // schedule the container used to be.
+        .fromTo(
+          ".character-hover",
+          { pointerEvents: "auto" },
+          { pointerEvents: "none", delay: 2, duration: 5 },
           0
         )
         .to(character.rotation, { y: 0.92, x: 0.12, delay: 3, duration: 3 }, 0)
@@ -120,28 +161,32 @@ export function setCharTimeline(
     }
   } else {
     if (character) {
-      const tM2 = gsap.timeline({
-        scrollTrigger: {
-          trigger: ".what-box-in",
-          start: "top 70%",
-          end: "bottom top",
-        },
-      });
+      const tM2 = track(
+        gsap.timeline({
+          scrollTrigger: {
+            trigger: ".what-box-in",
+            start: "top 70%",
+            end: "bottom top",
+          },
+        })
+      );
       tM2.to(".what-box-in", { display: "flex", duration: 0.1, delay: 0 }, 0);
     }
   }
 }
 
 export function setAllTimeline() {
-  const careerTimeline = gsap.timeline({
-    scrollTrigger: {
-      trigger: ".career-section",
-      start: "top 30%",
-      end: "100% center",
-      scrub: true,
-      invalidateOnRefresh: true,
-    },
-  });
+  const careerTimeline = track(
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: ".career-section",
+        start: "top 30%",
+        end: "100% center",
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    })
+  );
   careerTimeline
     .fromTo(
       ".career-timeline",

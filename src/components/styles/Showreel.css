@@ -1,0 +1,229 @@
+.showreel-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 3, 8, 0.88);
+  overscroll-behavior: contain;
+  animation: showreel-fade 0.25s ease both;
+}
+.showreel-backdrop.is-closing {
+  animation: showreel-fade 0.2s ease reverse both;
+}
+/* Height the footer takes under the frame; the frame's size budget subtracts it
+   so frame + footer + the close button still fit the viewport. */
+.showreel-dialog--footer {
+  --showreel-footer-h: 195px;
+}
+.showreel-dialog {
+  position: relative;
+  width: min(
+    1100px,
+    100%,
+    calc((100vh - 96px - var(--showreel-footer-h, 0px)) * 16 / 9)
+  );
+  animation: showreel-pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.is-closing .showreel-dialog {
+  animation: showreel-pop 0.2s ease reverse both;
+}
+.showreel-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b080c center / cover no-repeat;
+  border: 1px solid rgba(194, 164, 255, 0.25);
+  box-shadow: 0 20px 80px rgba(194, 164, 255, 0.12);
+}
+.showreel-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.showreel-soon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  text-align: center;
+  background: radial-gradient(
+    circle at 50% 40%,
+    rgba(194, 164, 255, 0.18),
+    #0b080c 70%
+  );
+}
+.showreel-soon h3 {
+  margin: 0;
+  color: var(--accentColor);
+  font-family: "Geist", sans-serif;
+  font-size: clamp(18px, 3.5vw, 34px);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.showreel-soon p {
+  margin: 0;
+  color: #eae5ec;
+  opacity: 0.7;
+  font-size: clamp(12px, 1.8vw, 16px);
+}
+.showreel-close {
+  position: absolute;
+  top: -48px;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--accentColor);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accentColor);
+  font-size: 24px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.showreel-close:hover,
+.showreel-close:focus-visible {
+  background: var(--accentColor);
+  color: #0b080c;
+}
+.showreel-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+/* Vertical (9:16 Shorts): height-capped portrait frame, centred */
+.showreel-dialog--vertical {
+  /* The close button sits inside the frame here (below), so only a small
+     margin is reserved instead of 48px above + 48px below. */
+  --vframe-h: min(
+    calc(100vh - 48px - var(--showreel-footer-h, 0px)),
+    780px
+  );
+  width: min(100%, calc(var(--vframe-h) * 9 / 16));
+  margin: auto;
+}
+/* A narrow portrait footer wraps onto more lines than the wide one. */
+.showreel-dialog--vertical.showreel-dialog--footer {
+  --showreel-footer-h: 230px;
+}
+.showreel-dialog--vertical .showreel-close {
+  top: 8px;
+  right: 8px;
+  background: rgba(5, 3, 8, 0.7);
+  z-index: 1;
+}
+.showreel-dialog--vertical .showreel-frame {
+  aspect-ratio: 9 / 16;
+}
+/* Custom body (e.g. before/after slider): sized by its children */
+.showreel-dialog--custom {
+  width: min(92vw, 1100px);
+  margin: auto;
+}
+.showreel-body {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--backgroundColor, #0b080c);
+  border: 1px solid rgba(194, 164, 255, 0.25);
+  box-shadow: 0 20px 80px rgba(194, 164, 255, 0.12);
+}
+/* Compact project meta under the frame */
+.showreel-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border: 1px solid rgba(194, 164, 255, 0.2);
+  border-radius: 10px;
+  background: var(--backgroundColor, #0b080c);
+  color: #eae5ec;
+  font-size: clamp(12px, 1.6vw, 14px);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.showreel-footer h3,
+.showreel-footer h4 {
+  margin: 0;
+  color: var(--accentColor);
+  font-size: clamp(14px, 2vw, 17px);
+}
+.showreel-footer p {
+  margin: 0;
+  opacity: 0.8;
+}
+.showreel-footer a {
+  color: var(--accentColor);
+}
+.showreel-backdrop {
+  overflow-y: auto;
+}
+/* Landscape phones: keep the close button inside the viewport */
+@media (max-height: 520px) {
+  .showreel-dialog {
+    width: min(1100px, 100%, calc((100vh - 32px) * 16 / 9));
+  }
+  .showreel-dialog--vertical {
+    --vframe-h: calc(100vh - 32px);
+    width: min(100%, calc(var(--vframe-h) * 9 / 16));
+  }
+  .showreel-dialog--custom {
+    width: min(92vw, 1100px);
+  }
+  .showreel-footer {
+    margin-top: 6px;
+    padding: 6px 10px;
+  }
+  .showreel-close {
+    top: 8px;
+    right: 8px;
+    background: rgba(5, 3, 8, 0.7);
+    z-index: 1;
+  }
+}
+@keyframes showreel-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes showreel-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .showreel-backdrop,
+  .showreel-backdrop.is-closing,
+  .showreel-dialog,
+  .is-closing .showreel-dialog {
+    animation: none;
+  }
+  .showreel-close {
+    transition: none;
+  }
+}

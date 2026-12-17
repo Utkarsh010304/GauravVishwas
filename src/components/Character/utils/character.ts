@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { DRACOLoader, GLTF, GLTFLoader } from "three-stdlib";
-import { setCharTimeline, setAllTimeline } from "../../utils/GsapScroll";
 import { decryptFile } from "./decrypt";
 
 const setCharacter = (
@@ -18,7 +17,8 @@ const setCharacter = (
       try {
         const encryptedBlob = await decryptFile(
           "/models/character.enc",
-          "Character3D#@"
+          "Character3D#@",
+          "/models/character.glb"
         );
         const blobUrl = URL.createObjectURL(new Blob([encryptedBlob]));
 
@@ -37,11 +37,10 @@ const setCharacter = (
               }
             });
             resolve(gltf);
-            setCharTimeline(character, camera);
-            setAllTimeline();
             character!.getObjectByName("footR")!.position.y = 3.36;
             character!.getObjectByName("footL")!.position.y = 3.36;
             dracoLoader.dispose();
+            URL.revokeObjectURL(blobUrl);
           },
           undefined,
           (error) => {

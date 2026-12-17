@@ -391,3 +391,17 @@
     line-height: 6.8rem;
   }
 }
+
+/* Desktop: anchor the heading to the left of its half instead of centring it.
+   Centred, "WHAT" touched the 3D character's arm. Offsets scale with viewport
+   width, like the character does. */
+@media only screen and (min-width: 1025px) {
+  .whatIDO > .what-box:first-child {
+    justify-content: flex-start;
+    padding-left: 6vw;
+    box-sizing: border-box;
+  }
+  .whatIDO > .what-box:first-child h2 {
+    margin-right: 0;
+  }
+}

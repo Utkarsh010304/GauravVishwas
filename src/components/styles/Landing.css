@@ -108,7 +108,11 @@
   left: 50%;
   z-index: 0;
   bottom: 50px;
-  pointer-events: inherit;
+  /* This layer is fixed, full-screen and z-index 11, i.e. above the scrolling
+     page, so it must not swallow clicks (e.g. the "Watch showreel" button).
+     !important because GsapScroll sets an inline pointer-events on it. Only
+     the small face circle (.character-hover) stays interactive. */
+  pointer-events: none !important;
 }
 .character-model::after {
   content: "";
@@ -155,6 +159,8 @@
   z-index: 3;
   transform: translate(-50%, -50%);
   border-radius: 50%;
+  /* Opt back in: the parent layer is click-through (see .character-model). */
+  pointer-events: auto;
 }
 .landing-intro {
   position: absolute;
@@ -200,7 +206,9 @@
 }
 .landing-info h2 {
   margin: 0;
-  margin-top: -20px;
+  /* Was -20px, which pulled the second role line up over the first
+     (the first line's text is taller than its line box). */
+  margin-top: 0.22em;
   margin-left: 20px;
   font-family: "Geist", sans-serif;
   font-weight: 600;
@@ -211,6 +219,13 @@
   flex-wrap: nowrap;
   text-transform: uppercase;
   letter-spacing: 2px;
+}
+.landing-h2-1,
+.landing-h2-2,
+.landing-h2-info,
+.landing-h2-info-1 {
+  /* A wrapped role word would collide with the line below it. */
+  white-space: nowrap;
 }
 .landing-h2-info-1 {
   position: absolute;
@@ -234,12 +249,14 @@ h2.landing-info-h2 {
   content: "";
   position: absolute;
   width: 100%;
-  height: 120%;
+  height: 100%;
   z-index: 3;
+  pointer-events: none;
+  /* Soft fade on the bottom edge only; it used to cover ~half the glyph height. */
   background-image: linear-gradient(
     0deg,
-    var(--backgroundColor) 40%,
-    rgba(0, 0, 0, 0) 110%
+    var(--backgroundColor) 0%,
+    rgba(0, 0, 0, 0) 45%
   );
   top: 0;
   left: 0;
@@ -354,5 +371,63 @@ h2.landing-info-h2 {
   }
   h2.landing-info-h2 {
     font-size: 75px;
+  }
+}
+
+/* Mid-size desktops: scale the role words with the viewport so the longest one
+   ("VIDEO EDITOR") never runs off the right edge. */
+@media screen and (min-width: 1025px) and (max-width: 1599px) {
+  h2.landing-info-h2 {
+    font-size: min(55px, 3.8vw);
+  }
+  .landing-info h2 {
+    font-size: min(45px, 3.1vw);
+  }
+}
+
+/* Showreel trigger (sits under the rotating roles, inside .landing-info) */
+.showreel-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  margin-left: 20px;
+  min-height: 48px;
+  padding: 0 22px 0 14px;
+  border: 1px solid var(--accentColor);
+  border-radius: 999px;
+  background: rgba(194, 164, 255, 0.08);
+  color: var(--accentColor);
+  font-family: "Geist", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+  z-index: 10;
+  transition: background-color 0.25s ease, color 0.25s ease,
+    transform 0.25s ease;
+}
+.showreel-trigger svg {
+  font-size: 26px;
+}
+.showreel-trigger:hover,
+.showreel-trigger:focus-visible {
+  background: var(--accentColor);
+  color: #0b080c;
+  transform: translateY(-2px);
+}
+.showreel-trigger:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .showreel-trigger {
+    transition: none;
+  }
+  .showreel-trigger:hover,
+  .showreel-trigger:focus-visible {
+    transform: none;
   }
 }

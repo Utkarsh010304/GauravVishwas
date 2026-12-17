@@ -1,91 +1,134 @@
 import {
-  FaGithub,
+  FaBehance,
   FaInstagram,
   FaLinkedinIn,
-  FaXTwitter,
+  FaVimeoV,
+  FaYoutube,
 } from "react-icons/fa6";
 import "./styles/SocialIcons.css";
 import { TbNotes } from "react-icons/tb";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import HoverLinks from "./HoverLinks";
+import { site } from "../data/site";
+
+const links = [
+  { label: "YouTube", href: site.social.youtube, Icon: FaYoutube },
+  { label: "Vimeo", href: site.social.vimeo, Icon: FaVimeoV },
+  { label: "Instagram", href: site.social.instagram, Icon: FaInstagram },
+  { label: "Behance", href: site.social.behance, Icon: FaBehance },
+  { label: "LinkedIn", href: site.social.linkedin, Icon: FaLinkedinIn },
+];
+
+interface Magnet {
+  link: HTMLElement;
+  rect: DOMRect;
+  mouseX: number;
+  mouseY: number;
+  currentX: number;
+  currentY: number;
+}
 
 const SocialIcons = () => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const social = document.getElementById("social") as HTMLElement;
+    const container = containerRef.current;
+    if (!container) return;
 
-    social.querySelectorAll("span").forEach((item) => {
-      const elem = item as HTMLElement;
-      const link = elem.querySelector("a") as HTMLElement;
+    const magnets: Magnet[] = [];
+    const measure = () => {
+      magnets.length = 0;
+      container.querySelectorAll("span").forEach((elem) => {
+        const link = elem.querySelector("a");
+        if (!link) return;
+        const rect = elem.getBoundingClientRect();
+        magnets.push({
+          link,
+          rect,
+          mouseX: rect.width / 2,
+          mouseY: rect.height / 2,
+          currentX: 0,
+          currentY: 0,
+        });
+      });
+    };
+    measure();
 
-      const rect = elem.getBoundingClientRect();
-      let mouseX = rect.width / 2;
-      let mouseY = rect.height / 2;
-      let currentX = 0;
-      let currentY = 0;
+    let raf = 0;
+    const tick = () => {
+      for (const m of magnets) {
+        m.currentX += (m.mouseX - m.currentX) * 0.1;
+        m.currentY += (m.mouseY - m.currentY) * 0.1;
+        m.link.style.setProperty("--siLeft", `${m.currentX}px`);
+        m.link.style.setProperty("--siTop", `${m.currentY}px`);
+      }
+      raf = requestAnimationFrame(tick);
+    };
 
-      const updatePosition = () => {
-        currentX += (mouseX - currentX) * 0.1;
-        currentY += (mouseY - currentY) * 0.1;
-
-        link.style.setProperty("--siLeft", `${currentX}px`);
-        link.style.setProperty("--siTop", `${currentY}px`);
-
-        requestAnimationFrame(updatePosition);
-      };
-
-      const onMouseMove = (e: MouseEvent) => {
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-
+    const onMouseMove = (e: MouseEvent) => {
+      for (const m of magnets) {
+        const x = e.clientX - m.rect.left;
+        const y = e.clientY - m.rect.top;
         if (x < 40 && x > 10 && y < 40 && y > 5) {
-          mouseX = x;
-          mouseY = y;
+          m.mouseX = x;
+          m.mouseY = y;
         } else {
-          mouseX = rect.width / 2;
-          mouseY = rect.height / 2;
+          m.mouseX = m.rect.width / 2;
+          m.mouseY = m.rect.height / 2;
         }
-      };
+      }
+    };
 
-      document.addEventListener("mousemove", onMouseMove);
+    const onVisibility = () => {
+      cancelAnimationFrame(raf);
+      if (!document.hidden) raf = requestAnimationFrame(tick);
+    };
 
-      updatePosition();
+    document.addEventListener("mousemove", onMouseMove);
+    document.addEventListener("visibilitychange", onVisibility);
+    raf = requestAnimationFrame(tick);
 
-      return () => {
-        elem.removeEventListener("mousemove", onMouseMove);
-      };
-    });
+    return () => {
+      cancelAnimationFrame(raf);
+      document.removeEventListener("mousemove", onMouseMove);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   return (
     <div className="icons-section">
-      <div className="social-icons" data-cursor="icons" id="social">
-        <span>
-          <a href="https://github.com" target="_blank">
-            <FaGithub />
-          </a>
-        </span>
-        <span>
-          <a href="https://www.linkedin.com" target="_blank">
-            <FaLinkedinIn />
-          </a>
-        </span>
-        <span>
-          <a href="https://x.com" target="_blank">
-            <FaXTwitter />
-          </a>
-        </span>
-        <span>
-          <a href="https://www.instagram.com" target="_blank">
-            <FaInstagram />
-          </a>
-        </span>
+      <div
+        className="social-icons"
+        data-cursor="icons"
+        id="social"
+        ref={containerRef}
+      >
+        {links.map(({ label, href, Icon }) => (
+          <span key={label}>
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+            >
+              <Icon aria-hidden="true" />
+            </a>
+          </span>
+        ))}
       </div>
-      <a className="resume-button" href="#">
-        <HoverLinks text="RESUME" />
-        <span>
-          <TbNotes />
-        </span>
-      </a>
+      {site.resumeUrl && (
+        <a
+          className="resume-button"
+          href={site.resumeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <HoverLinks text="RESUME" />
+          <span>
+            <TbNotes />
+          </span>
+        </a>
+      )}
     </div>
   );
 };

@@ -85,13 +85,105 @@
 .work-info > p {
   width: 90%;
 }
+/* --- Header: title + category filter ------------------------------------ */
+.work-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 32px;
+  flex-wrap: wrap;
+}
+.work-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 14px;
+}
+.work-filter {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: #adacac;
+  background: transparent;
+  border: 1px solid #363636;
+  border-radius: 999px;
+  padding: 8px 18px;
+  min-height: 40px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+.work-filter:hover {
+  color: var(--accentColor);
+  border-color: var(--accentColor);
+}
+.work-filter.is-active {
+  color: #0b080c;
+  background-color: var(--accentColor);
+  border-color: var(--accentColor);
+}
+.work-filter:focus-visible,
+.work-compare:focus-visible,
+.work-image-in:focus-visible {
+  outline: 2px solid var(--accentColor);
+  outline-offset: 3px;
+}
+
+/* --- Card media ---------------------------------------------------------- */
+.work-box {
+  /* Thumbnail height budget; shrunk on short screens below. */
+  --work-img-h: 350px;
+}
+.work-result {
+  color: var(--accentColor) !important;
+  font-weight: 400 !important;
+  margin-top: 8px !important;
+}
+.work-media {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
 .work-image {
   display: flex;
   width: 100%;
   justify-content: center;
 }
 .work-image-in {
+  /* now a <button>: strip the browser chrome */
+  appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: #141016;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
   position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 10px;
+  /* 16:9, never taller than the budget */
+  width: min(100%, calc(var(--work-img-h) * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+.work-image--vertical .work-image-in {
+  /* 9:16 Shorts: height-driven */
+  width: auto;
+  height: var(--work-img-h);
+  aspect-ratio: 9 / 16;
+}
+.work-image-in img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.work-image-in:hover img,
+.work-image-in:focus-visible img {
+  transform: scale(1.04);
 }
 .work-link {
   position: absolute;
@@ -110,11 +202,17 @@
   transition: 0.3s;
   opacity: 0;
 }
-.work-image a:hover {
-  color: inherit;
-}
-.work-image a:hover .work-link {
+.work-image-in:hover .work-link,
+.work-image-in:focus-visible .work-link {
   opacity: 1;
+}
+@media (hover: none) {
+  /* No hover on touch: keep the play affordance visible. */
+  .work-link {
+    opacity: 1;
+    width: 44px;
+    height: 44px;
+  }
 }
 .work-image video {
   position: absolute;
@@ -125,15 +223,85 @@
   background-color: #000;
   object-fit: cover;
 }
-.work-image img {
-  max-width: 100%;
-  max-height: 350px;
+.work-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 13px;
+  color: #adacac;
+  background: transparent;
+  border: 1px solid #363636;
+  border-radius: 999px;
+  padding: 6px 14px;
+  min-height: 36px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.work-compare:hover {
+  color: var(--accentColor);
+  border-color: var(--accentColor);
+}
+
+/* --- Project lightbox meta (rendered inside the shared modal) ----------- */
+.work-modal-info {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+.work-modal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.work-modal-head h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.work-modal-head span {
+  color: #adacac;
+  font-size: 14px;
+}
+.work-modal-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px 24px;
+  margin: 0;
+}
+.work-modal-meta dt {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8890;
+}
+.work-modal-meta dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+}
+.work-modal-result {
+  color: var(--accentColor);
+}
+.work-modal-quote {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--accentColor);
+}
+.work-modal-quote blockquote {
+  margin: 0;
+  font-size: 16px;
+  font-style: italic;
+}
+.work-modal-quote figcaption {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #adacac;
 }
 @media only screen and (max-height: 900px) {
-  .work-image img {
-    max-height: 250px;
-  }
   .work-box {
+    --work-img-h: 250px;
     padding-top: 40px;
     padding-bottom: 40px;
   }
@@ -177,14 +345,12 @@
 }
 
 @media only screen and (max-height: 650px) {
-  .work-image img {
-    max-height: 200px;
-  }
   .work-section h2 {
     font-size: 40px;
     margin-bottom: 20px;
   }
   .work-box {
+    --work-img-h: 200px;
     gap: 20px;
   }
 }
@@ -201,6 +367,17 @@
   }
 } */
 @media only screen and (max-width: 1025px) {
+  .work-filters {
+    /* one scrollable row instead of wrapping onto several lines */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+  .work-filter {
+    flex-shrink: 0;
+  }
   .work-container {
     align-content: normal;
   }
