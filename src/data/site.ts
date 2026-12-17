@@ -22,10 +22,16 @@ export interface ExperienceItem {
 
 export interface Tool {
   name: string;
-  /** Short label drawn on the 3D sphere (1-3 chars). */
+  /** 1-3 letter mark shown on the card icon, like an app icon. */
   short: string;
-  /** Brand-ish background colour for the sphere texture. */
+  /** Icon tile background (the tool's dark brand colour). */
   color: string;
+  /** Brand colour used for the letters, border and glow. */
+  accent: string;
+  /** Short category label, e.g. "Video editing". */
+  category: string;
+  /** One line on how you use it. */
+  use: string;
 }
 
 export type ProjectCategory = "YouTube" | "Shorts" | "Ads" | "Motion";
@@ -282,13 +288,49 @@ export const site = {
     },
   ] as Project[],
 
-  // --- Tools (3D tech stack spheres) -----------------------------------
+  // --- Tools (cards in "My Toolkit") ------------------------------------
+  // color = icon tile background, accent = brand colour (letters, glow).
   tools: [
-    { name: "Premiere Pro", short: "Pr", color: "#2a0a6b" },
-    { name: "After Effects", short: "Ae", color: "#1b0b52" },
-    { name: "Photoshop", short: "Ps", color: "#00192e" },
-    { name: "Illustrator", short: "Ai", color: "#3a1d00" },
-    { name: "CapCut", short: "Cc", color: "#0a0a0a" },
+    {
+      name: "Premiere Pro",
+      short: "Pr",
+      color: "#00005b",
+      accent: "#ea77ff",
+      category: "Video editing",
+      use: "Cutting, pacing, sound mix and final delivery.",
+    },
+    {
+      name: "After Effects",
+      short: "Ae",
+      color: "#00005b",
+      accent: "#9999ff",
+      category: "Motion graphics",
+      use: "Animated captions, titles, transitions and effects.",
+    },
+    {
+      name: "Photoshop",
+      short: "Ps",
+      color: "#001e36",
+      accent: "#31a8ff",
+      category: "Image editing",
+      use: "Thumbnails, retouching and cover art.",
+    },
+    {
+      name: "Illustrator",
+      short: "Ai",
+      color: "#330000",
+      accent: "#ff9a00",
+      category: "Vector design",
+      use: "Logos, icons and graphics that stay sharp at any size.",
+    },
+    {
+      name: "CapCut",
+      short: "Cc",
+      color: "#000000",
+      accent: "#ffffff",
+      category: "Quick social edits",
+      use: "Fast reels and shorts with trending effects and captions.",
+    },
   ] as Tool[],
 
   // --- Experience (Career timeline) ------------------------------------
