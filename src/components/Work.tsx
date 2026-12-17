@@ -17,6 +17,16 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
+// Use the real YouTube still when the card still has a placeholder .svg thumb.
+// maxresdefault is sharpest; WorkImage falls back to `thumb` if it 404s.
+const thumbFor = (p: { provider?: string; videoId: string; thumb: string }) =>
+  p.provider === "youtube" &&
+  /^[\w-]{11}$/.test(p.videoId) &&
+  (!p.thumb || p.thumb.endsWith(".svg"))
+    ? `https://i.ytimg.com/vi/${p.videoId}/maxresdefault.jpg`
+    : p.thumb;
+
+
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 // Code-split: player + comparison slider load on the first open. A factory
@@ -179,7 +189,8 @@ const Work = () => {
               </div>
               <div className="work-media">
                 <WorkImage
-                  image={project.thumb}
+                  image={thumbFor(project)}
+                  fallbackImage={project.thumb}
                   aspect={project.aspect}
                   preview={project.preview}
                   label={`Play ${project.title}`}

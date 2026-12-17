@@ -4,6 +4,8 @@ import type { ProjectAspect } from "../data/site";
 
 interface Props {
   image: string;
+  /** Shown if `image` fails to load (e.g. YouTube has no maxres still). */
+  fallbackImage?: string;
   /** Accessible name of the whole button, e.g. "Play Channel Launch Film". */
   label: string;
   aspect: ProjectAspect;
@@ -12,7 +14,7 @@ interface Props {
   preview?: string;
 }
 
-const WorkImage = ({ image, label, aspect, onOpen, preview }: Props) => {
+const WorkImage = ({ image, fallbackImage, label, aspect, onOpen, preview }: Props) => {
   const [previewing, setPreviewing] = useState(false);
   const vertical = aspect === "9:16";
 
@@ -54,6 +56,17 @@ const WorkImage = ({ image, label, aspect, onOpen, preview }: Props) => {
           loading="lazy"
           decoding="async"
           draggable={false}
+          onLoad={(e) => {
+            // A missing maxres still comes back as a tiny (120px) placeholder,
+            // not an error, so step down to the standard still.
+            const img = e.currentTarget;
+            if (img.naturalWidth <= 120 && img.src.includes("/maxresdefault"))
+              img.src = img.src.replace("/maxresdefault", "/hqdefault");
+          }}
+          onError={(e) => {
+            if (fallbackImage && !e.currentTarget.src.endsWith(fallbackImage))
+              e.currentTarget.src = fallbackImage;
+          }}
         />
         {previewing && preview && (
           <video

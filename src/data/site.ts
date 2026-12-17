@@ -98,9 +98,9 @@ export const site = {
 
   // --- Showreel ---------------------------------------------------------
   showreel: {
-    provider: "drive" as ShowreelProvider,
+    provider: "youtube" as ShowreelProvider,
     /** Video id or pasted share link (YouTube, Vimeo or Google Drive). Leave "" to show the "coming soon" state. */
-    id: "1NmtRWgGTwXbvqGryps3pQREndhfiK9r0",
+    id: "DuMpCaoJuQY",
     title: "Showreel 2026", // TODO(content)
     /** Optional poster in /public (16:9). Falls back to the provider thumbnail. */
     poster: "",
@@ -146,7 +146,7 @@ export const site = {
       year: "2026",
       aspect: "16:9",
       provider: "youtube", // "youtube" | "vimeo" | "drive"
-      videoId: "", // TODO(content) paste the video id or share link
+      videoId: "v0S0RLZpMH8",
       thumb: "/work/thumb-1.svg",
       role: "Edit, colour, sound",
       tools: ["Premiere Pro", "DaVinci Resolve"],
@@ -164,7 +164,7 @@ export const site = {
       year: "2026",
       aspect: "9:16",
       provider: "youtube",
-      videoId: "", // TODO(content)
+      videoId: "721YIIXN-3w",
       thumb: "/work/thumb-2.svg",
       role: "Edit, captions, sound",
       tools: ["CapCut", "After Effects"],
@@ -176,8 +176,8 @@ export const site = {
       category: "Ads",
       year: "2025",
       aspect: "16:9",
-      provider: "vimeo",
-      videoId: "", // TODO(content)
+      provider: "youtube",
+      videoId: "xJFoum7GwFM",
       thumb: "/work/thumb-3.svg",
       role: "Edit, grade, finish",
       tools: ["Premiere Pro", "DaVinci Resolve"],
@@ -191,7 +191,7 @@ export const site = {
       year: "2025",
       aspect: "16:9",
       provider: "youtube",
-      videoId: "", // TODO(content)
+      videoId: "kYagVlxFhnQ",
       thumb: "/work/thumb-4.svg",
       role: "Motion design, edit",
       tools: ["After Effects", "Blender"],
@@ -204,7 +204,7 @@ export const site = {
       year: "2025",
       aspect: "9:16",
       provider: "youtube",
-      videoId: "", // TODO(content)
+      videoId: "wvLdlIGOmig",
       thumb: "/work/thumb-5.svg",
       role: "Edit, sound design",
       tools: ["Final Cut Pro"],
@@ -217,12 +217,25 @@ export const site = {
       year: "2024",
       aspect: "16:9",
       provider: "youtube",
-      videoId: "", // TODO(content)
+      videoId: "kZN3C4fS6Ek",
       thumb: "/work/thumb-6.svg",
       role: "Story edit, colour",
       tools: ["Premiere Pro", "DaVinci Resolve", "Audition"],
       result: "Festival selection", // TODO(content)
       compare: { before: "/work/before.svg", after: "/work/after.svg" },
+    },
+    {
+      id: "p7",
+      title: "Short Form Reel", // TODO(content)
+      category: "Shorts",
+      year: "2026",
+      aspect: "9:16",
+      provider: "youtube",
+      videoId: "Qf6J2PN_PNY",
+      thumb: "/work/thumb-5.svg",
+      role: "Edit, captions, sound",
+      tools: ["CapCut", "After Effects"],
+      result: "Scroll-stopping hook in the first second", // TODO(content)
     },
   ] as Project[],
 
