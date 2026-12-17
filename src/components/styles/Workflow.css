@@ -1,0 +1,293 @@
+/* "Editing Workflow" infographic. >=1180px: a snaking path drawn on scroll.
+   Below that: a plain vertical timeline. Sizes inside .wf-stage use cqw
+   (1cqw = 1% of the stage width) so the picture scales as one unit. */
+.wf {
+  width: min(1200px, calc(100vw - 120px));
+  margin: 40px auto 140px;
+}
+.wf-title {
+  font-size: 44px;
+  font-weight: 500;
+  margin: 0;
+  text-align: center;
+}
+.wf-title > span {
+  color: var(--accentColor);
+}
+.wf-sub {
+  text-align: center;
+  color: #adacac;
+  font-weight: 300;
+  margin: 10px 0 60px;
+}
+
+/* --- Infographic (wide) ---------------------------------------------------- */
+.wf-stage {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1000 / 1560;
+}
+.wf-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.wf-svg path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.wf-track {
+  stroke: #2b2233;
+  stroke-width: 3px;
+}
+.wf-progress {
+  stroke: var(--accentColor);
+  stroke-width: 3px;
+  filter: drop-shadow(0 0 6px rgba(194, 164, 255, 0.7));
+}
+.wf-dot {
+  position: absolute;
+  width: 1.6cqw;
+  height: 1.6cqw;
+  margin: -0.8cqw 0 0 -0.8cqw;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 0.5cqw rgba(194, 164, 255, 0.35),
+    0 0 2cqw 0.6cqw rgba(194, 164, 255, 0.8);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.wf-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.wf-step {
+  position: absolute;
+  left: calc(var(--x) * 0.1%);
+  top: calc(var(--y) / 1560 * 100%);
+  width: 0;
+  height: 0;
+}
+.wf-badge {
+  position: absolute;
+  left: -3.1cqw;
+  top: -3.1cqw;
+  width: 6.2cqw;
+  height: 6.2cqw;
+  box-sizing: border-box;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.8cqw;
+  font-weight: 700;
+  color: #fff;
+  border: 0.45cqw solid transparent;
+  background: linear-gradient(#170e22, #170e22) padding-box,
+    linear-gradient(140deg, #eadcff, #7f40ff) border-box;
+  box-shadow: 0 0 2.2cqw rgba(127, 64, 255, 0.45);
+  z-index: 2;
+  transform: scale(0.55);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.2, 1.6, 0.4, 1), opacity 0.3s;
+}
+/* little white pointer toward the title block, like a map pin */
+.wf-badge::after {
+  content: "";
+  position: absolute;
+  width: 1.7cqw;
+  height: 2.1cqw;
+  background: #f3ebff;
+}
+[data-side="right"] .wf-badge::after {
+  left: 100%;
+  top: 50%;
+  margin: -1.05cqw 0 0 0.3cqw;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+[data-side="left"] .wf-badge::after {
+  right: 100%;
+  top: 50%;
+  margin: -1.05cqw 0.3cqw 0 0;
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+[data-side="above"] .wf-badge::after {
+  left: 50%;
+  bottom: 100%;
+  width: 2.1cqw;
+  height: 1.7cqw;
+  margin: 0 0 0.3cqw -1.05cqw;
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+.wf-label {
+  position: absolute;
+  width: 27cqw;
+  opacity: 0;
+  transform: translateY(1.4cqw);
+  transition: opacity 0.5s 0.1s, transform 0.5s 0.1s;
+}
+[data-side="right"] .wf-label {
+  left: 5.4cqw;
+  top: -3cqw;
+}
+[data-side="left"] .wf-label {
+  right: 5.4cqw;
+  top: -3cqw;
+  text-align: right;
+}
+[data-side="above"] .wf-label {
+  left: -13.5cqw;
+  bottom: 5.4cqw;
+  text-align: center;
+}
+.wf-label h4 {
+  margin: 0;
+  font-size: max(17px, 2.3cqw);
+  line-height: 1.15;
+  font-weight: 600;
+  color: var(--accentColor);
+}
+.wf-label p {
+  margin: 0.5cqw 0 0;
+  font-size: max(13px, 1.45cqw);
+  line-height: 1.4;
+  font-weight: 300;
+  color: #e9e4ef;
+}
+.wf-tool {
+  display: inline-block;
+  margin-top: 0.9cqw;
+  padding: 0.25cqw 1cqw;
+  font-size: max(11px, 1.1cqw);
+  border: 1px solid #3a2f4a;
+  border-radius: 999px;
+  color: #b9aacd;
+}
+.wf-note {
+  position: absolute;
+  left: calc(var(--dx) * 0.1cqw);
+  top: calc(var(--dy) * 0.1cqw);
+  width: 25cqw;
+  margin: 0;
+  font-family: "Caveat", "Segoe Script", cursive;
+  font-size: max(18px, 2.15cqw);
+  line-height: 1.2;
+  color: #fff;
+  opacity: 0;
+  transform: translateY(1cqw);
+  transition: opacity 0.6s 0.3s, transform 0.6s 0.3s;
+}
+.wf-note[data-align="right"] {
+  text-align: right;
+}
+.wf-note > span {
+  display: inline-block;
+  padding-bottom: 0.5cqw;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+}
+.wf-step.is-in .wf-badge {
+  transform: scale(1);
+  opacity: 1;
+}
+.wf-step.is-in .wf-label,
+.wf-step.is-in .wf-note {
+  opacity: 1;
+  transform: none;
+}
+
+/* --- Timeline (below 1180px) ----------------------------------------------- */
+@media (max-width: 1179px) {
+  .wf {
+    width: var(--cWidth);
+    max-width: 640px;
+    margin-bottom: 100px;
+  }
+  .wf-title {
+    font-size: 36px;
+  }
+  .wf-stage {
+    aspect-ratio: auto;
+    container-type: normal;
+  }
+  .wf-svg,
+  .wf-dot {
+    display: none;
+  }
+  .wf-steps {
+    position: relative;
+    display: grid;
+    gap: 36px;
+    padding-left: 72px;
+  }
+  .wf-steps::before {
+    content: "";
+    position: absolute;
+    left: 26px;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: linear-gradient(#7f40ff, #2b2233);
+  }
+  .wf-step {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+  }
+  .wf-badge {
+    left: -72px;
+    top: 0;
+    width: 54px;
+    height: 54px;
+    font-size: 22px;
+    border-width: 3px;
+  }
+  .wf-badge::after {
+    display: none;
+  }
+  .wf-label,
+  [data-side] .wf-label {
+    position: static;
+    width: auto;
+    text-align: left;
+  }
+  .wf-label h4 {
+    font-size: 21px;
+  }
+  .wf-label p {
+    font-size: 15px;
+    margin-top: 6px;
+  }
+  .wf-tool {
+    font-size: 12px;
+    padding: 3px 12px;
+    margin-top: 10px;
+  }
+  .wf-note,
+  .wf-note[data-align] {
+    position: static;
+    width: auto;
+    margin-top: 8px;
+    text-align: left;
+    font-size: 20px;
+    color: var(--accentColor);
+  }
+  .wf-note > span {
+    border-bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-badge,
+  .wf-label,
+  .wf-note {
+    transition: none;
+  }
+}

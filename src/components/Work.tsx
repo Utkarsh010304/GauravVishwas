@@ -10,12 +10,11 @@ import {
 import { MdCompare } from "react-icons/md";
 import "./styles/Work.css";
 import WorkImage from "./WorkImage";
+import Workflow from "./Workflow";
 import ChunkErrorBoundary from "./ChunkErrorBoundary";
 import type { WorkMode } from "./WorkModal";
 import { site, type Project, type ProjectCategory } from "../data/site";
-import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 
 // Use the real YouTube still when the card still has a placeholder .svg thumb.
 // maxresdefault is sharpest; WorkImage falls back to `thumb` if it 404s.
@@ -27,7 +26,6 @@ const thumbFor = (p: { provider?: string; videoId: string; thumb: string }) =>
     : p.thumb;
 
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 // Code-split: player + comparison slider load on the first open. A factory
 // because React caches a rejected lazy() import; after a failed load we build
@@ -44,7 +42,6 @@ interface Selection {
 const pad = (n: number) => String(n).padStart(2, "0");
 
 const Work = () => {
-  const sectionRef = useRef<HTMLDivElement>(null);
   const [filter, setFilter] = useState<Filter>("All");
   const [selection, setSelection] = useState<Selection | null>(null);
   const [open, setOpen] = useState(false);
@@ -67,54 +64,6 @@ const Work = () => {
     [filter]
   );
 
-  useGSAP(
-    () => {
-      // Horizontal distance the cards must travel. It is a function so it is
-      // re-measured on every ScrollTrigger refresh (resize, breakpoint
-      // changes, fonts/images loading, filter changes) instead of being
-      // frozen at mount time.
-      const getTranslateX = () => {
-        const boxes = document.querySelectorAll<HTMLElement>(".work-box");
-        const container = document.querySelector<HTMLElement>(".work-container");
-        const flex = document.querySelector<HTMLElement>(".work-flex");
-        if (!boxes.length || !container || !flex) return 0;
-
-        const boxWidth = boxes[0].offsetWidth;
-        const padding = parseInt(getComputedStyle(boxes[0]).paddingLeft) / 2;
-        const containerLeft = container.getBoundingClientRect().left;
-        const parentWidth = flex.offsetWidth;
-
-        return Math.max(
-          0,
-          boxWidth * boxes.length - (containerLeft + parentWidth) + padding
-        );
-      };
-
-      // No manual cleanup on purpose: useGSAP reverts everything created in
-      // this context (timeline, ScrollTrigger *and* the pin-spacer). Killing
-      // the trigger by hand without reverting leaves an orphan .pin-spacer
-      // behind, which under React StrictMode got wrapped by a second spacer
-      // and made the Tech Stack section overlap this one.
-      gsap.to(".work-flex", {
-        x: () => -getTranslateX(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          // At least 1px: a filter that leaves few cards means nothing to
-          // scroll sideways, and a zero-length pin is degenerate.
-          end: () => `+=${Math.max(1, getTranslateX())}`,
-          scrub: true,
-          pin: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          id: "work",
-        },
-      });
-    },
-    { scope: sectionRef }
-  );
-
   // Changing the filter changes how far the cards travel (and the pin-spacer
   // height that every later section is offset by), so re-measure once the new
   // cards are in the DOM. Skipped on first mount: nothing has changed yet.
@@ -124,6 +73,7 @@ const Work = () => {
       firstRender.current = false;
       return;
     }
+    // Page height changed (a different number of cards), so re-measure.
     const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
     return () => cancelAnimationFrame(raf);
   }, [filter]);
@@ -140,13 +90,42 @@ const Work = () => {
     setWorkModal(makeWorkModal);
   }, []);
 
+  // Light 3D tilt + glow that follows a real mouse. Touch and reduced-motion
+  // users get a static card.
+  const tilt = (e: React.PointerEvent<HTMLElement>) => {
+    if (
+      e.pointerType !== "mouse" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--ry", `${((px - 0.5) * 8).toFixed(2)}deg`);
+    el.style.setProperty("--rx", `${((0.5 - py) * 6).toFixed(2)}deg`);
+    el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+  };
+  const untilt = (e: React.PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    ["--rx", "--ry", "--mx", "--my"].forEach((v) => el.style.removeProperty(v));
+  };
+
   return (
-    <div className="work-section" id="work" ref={sectionRef}>
-      <div className="work-container section-container">
+    <div className="work-section" id="work">
+      <div className="work-head section-container">
+        <h2>
+          My <span>Work</span>
+        </h2>
+      </div>
+      <Workflow />
+      <div className="work-projects section-container">
         <div className="work-header">
-          <h2>
-            My <span>Work</span>
-          </h2>
+          <h3>
+            Selected <span>projects</span>
+          </h3>
           <div
             className="work-filters"
             role="group"
@@ -166,36 +145,35 @@ const Work = () => {
             ))}
           </div>
         </div>
-        <div className="work-flex">
+        <div className="work-grid">
           {visible.map((project, index) => (
             <article
-              className="work-box"
-              key={project.id}
+              className="work-card"
+              key={`${filter}-${project.id}`}
               aria-label={project.title}
+              style={{ animationDelay: `${index * 70}ms` }}
+              onPointerMove={tilt}
+              onPointerLeave={untilt}
             >
-              <div className="work-info">
-                <div className="work-title">
-                  <h3>{pad(index + 1)}</h3>
-                  <div>
-                    <h4>{project.title}</h4>
-                    <p>
-                      {project.category} · {project.year}
-                    </p>
-                  </div>
+              <WorkImage
+                image={thumbFor(project)}
+                fallbackImage={project.thumb}
+                aspect={project.aspect}
+                preview={project.preview}
+                label={`Play ${project.title}`}
+                onOpen={() => openProject(project, "video")}
+              />
+              <div className="work-card-body">
+                <div className="work-card-top">
+                  <span className="work-card-num">{pad(index + 1)}</span>
+                  <span className="work-card-cat">
+                    {project.category} · {project.year}
+                  </span>
                 </div>
-                <h4>{project.role}</h4>
-                <p>{project.tools.join(", ")}</p>
+                <h4>{project.title}</h4>
+                <p className="work-card-role">{project.role}</p>
+                <p className="work-card-tools">{project.tools.join(" · ")}</p>
                 <p className="work-result">{project.result}</p>
-              </div>
-              <div className="work-media">
-                <WorkImage
-                  image={thumbFor(project)}
-                  fallbackImage={project.thumb}
-                  aspect={project.aspect}
-                  preview={project.preview}
-                  label={`Play ${project.title}`}
-                  onOpen={() => openProject(project, "video")}
-                />
                 {project.compare && (
                   <button
                     type="button"

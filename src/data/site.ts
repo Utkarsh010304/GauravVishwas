@@ -28,22 +28,18 @@ export interface Tool {
   color: string;
 }
 
-export interface ProcessStep {
-  title: string;
-  text: string;
-  /** Typical turnaround for this step, e.g. "Day 1". */
-  timing: string;
-}
-
-export interface Testimonial {
-  quote: string;
-  name: string;
-  role: string;
-  company?: string;
-}
-
 export type ProjectCategory = "YouTube" | "Shorts" | "Ads" | "Motion";
 export type ProjectAspect = "16:9" | "9:16";
+
+/** One pin on the "Editing Workflow" path. Up to 7 steps are laid out. */
+export interface WorkflowStep {
+  title: string;
+  text: string;
+  /** Software used for this step (small chip). */
+  tool: string;
+  /** Short handwritten-style aside shown beside the pin. */
+  note: string;
+}
 
 export interface Project {
   id: string;
@@ -105,6 +101,53 @@ export const site = {
     /** Optional poster in /public (16:9). Falls back to the provider thumbnail. */
     poster: "",
   },
+
+  // --- Editing workflow (drawn as a path in the Work section) -----------
+  // Up to 7 steps. Rewrite these to match how you really work.
+  workflow: [
+    {
+      title: "Brief & Concept",
+      text: "Hook, platform and audience locked in before a single cut.",
+      tool: "Notes & references",
+      note: "Depends on the platform",
+    },
+    {
+      title: "Rough Cut",
+      text: "Trimming raw footage down to the strongest moments.",
+      tool: "Premiere Pro / CapCut",
+      note: "Sets the story fast",
+    },
+    {
+      title: "Rhythm in the Cut",
+      text: "J-cuts, L-cuts and beat-synced edits that keep people watching.",
+      tool: "Premiere Pro",
+      note: "Where retention is won",
+    },
+    {
+      title: "Sound Design",
+      text: "Music, effects and voice balanced to carry the mood.",
+      tool: "Premiere Pro",
+      note: "Sound is half the video",
+    },
+    {
+      title: "Motion Graphics",
+      text: "Animated captions, titles and transitions that add punch.",
+      tool: "After Effects",
+      note: "Makes ideas easy to follow and keeps visuals exciting",
+    },
+    {
+      title: "Colour & Finish",
+      text: "Grading and polish so every clip matches the brand look.",
+      tool: "Premiere Pro / Photoshop",
+      note: "Gives it a cinematic, professional look",
+    },
+    {
+      title: "Export & Delivery",
+      text: "Rendered for Reels, Shorts, YouTube and ads in every ratio.",
+      tool: "Premiere Pro / Illustrator",
+      note: "9:16, 1:1 and 16:9",
+    },
+  ] as WorkflowStep[],
 
   // --- Services (What I do) --------------------------------------------
   services: [
@@ -286,53 +329,6 @@ export const site = {
     linkedin: "https://www.linkedin.com/", // TODO(content)
     behance: "https://www.behance.net/", // TODO(content)
   },
-  /** "How I work" steps. An empty array hides the section. */
-  process: [
-    {
-      title: "Brief",
-      text: "We align on goals, audience, references and deadlines, and I collect your raw footage, brand assets and music.",
-      timing: "Day 1",
-    },
-    {
-      title: "Rough cut",
-      text: "I assemble the story: pacing, structure and sound. You get a review link to watch and comment on.",
-      timing: "Day 2-3",
-    },
-    {
-      title: "Revisions",
-      text: "I fold your notes into a refined cut, then add colour, motion graphics and the final mix.",
-      timing: "Day 4-5",
-    },
-    {
-      title: "Delivery",
-      text: "Final masters exported for every platform you need, with project files and captions on request.",
-      timing: "Day 6",
-    },
-  ] as ProcessStep[], // TODO(content): match your real workflow and turnaround
-  /** Client testimonials. An empty array hides the section. */
-  testimonials: [
-    {
-      quote:
-        "Placeholder: replace this with a real client quote about the quality, speed and communication of your edits.",
-      name: "Client Name",
-      role: "Founder",
-      company: "Channel or Brand",
-    },
-    {
-      quote:
-        "Placeholder: a second short testimonial. Specific results (watch time, views, sales) are more convincing than praise alone.",
-      name: "Client Name",
-      role: "Marketing Lead",
-      company: "Company",
-    },
-    {
-      quote:
-        "Placeholder: a third testimonial, ideally from a different kind of client such as a creator, an agency or a brand.",
-      name: "Client Name",
-      role: "Creative Director",
-      company: "Agency",
-    },
-  ] as Testimonial[], // TODO(content): real quotes, with permission
   /** Resume / rate-card PDF in /public. "" hides the button. */
   resumeUrl: "", // TODO(content)
   year: new Date().getFullYear(),

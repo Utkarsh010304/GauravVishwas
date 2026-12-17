@@ -48,7 +48,19 @@ const WorkImage = ({ image, fallbackImage, label, aspect, onOpen, preview }: Pro
         onPointerLeave={stopPreview}
         onBlur={stopPreview}
       >
+        {vertical && (
+          <img
+            className="work-image-bg"
+            src={image}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            draggable={false}
+          />
+        )}
         <img
+          className="work-image-fg"
           src={image}
           alt=""
           width={vertical ? 720 : 1280}
