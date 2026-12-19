@@ -19,7 +19,7 @@ export function initialFX() {
   });
 
   const landingText = new SplitText(
-    [".landing-info h3", ".landing-intro h2", ".landing-intro h1"],
+    [".landing-info h3", ".landing-intro .landing-hello", ".landing-intro h1"],
     {
       type: "chars,lines",
       linesClass: "split-line",

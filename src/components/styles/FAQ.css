@@ -1,0 +1,79 @@
+/* FAQ: native <details> so the answers stay in the DOM and are crawlable. */
+.faq {
+  width: min(900px, calc(100vw - 48px));
+  margin: 40px auto 140px;
+}
+.faq h2 {
+  margin: 0;
+  font-size: 70px;
+  font-weight: 500;
+  text-align: center;
+}
+.faq h2 > span {
+  color: var(--accentColor);
+}
+.faq-sub {
+  margin: 12px 0 48px;
+  text-align: center;
+  font-weight: 300;
+  color: #adacac;
+}
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.faq-item {
+  border: 1px solid #2c2533;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #17111c, #0e0a12);
+  transition: border-color 0.25s;
+}
+.faq-item[open],
+.faq-item:hover {
+  border-color: var(--accentColor);
+}
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 20px 56px 20px 24px;
+  position: relative;
+  font-size: 20px;
+  font-weight: 500;
+}
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item summary::after {
+  content: "+";
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 28px;
+  color: var(--accentColor);
+  transition: rotate 0.25s;
+}
+.faq-item[open] summary::after {
+  rotate: 45deg;
+}
+.faq-item summary:focus-visible {
+  outline: 2px solid var(--accentColor);
+  outline-offset: 2px;
+  border-radius: 18px;
+}
+.faq-item p {
+  margin: 0;
+  padding: 0 24px 22px;
+  font-weight: 300;
+  line-height: 1.6;
+  color: #cfcdd2;
+}
+@media (max-width: 768px) {
+  .faq h2 {
+    font-size: 44px;
+  }
+  .faq-item summary {
+    font-size: 17px;
+  }
+}

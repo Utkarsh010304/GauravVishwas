@@ -85,18 +85,70 @@ export const site = {
 
   // --- SEO / meta -------------------------------------------------------
   seo: {
-    title: "Gaurav Vishwas - Creative Director | Social Media Video Director",
+    title: "Gaurav Vishwas | Video Editor & Creative Director, Kota",
     description:
-      "Gaurav Vishwas is a creative director and video director making scroll-stopping social media videos, reels and ads. Watch the showreel and get in touch.",
-    url: "https://example.com", // TODO(content) production URL
-    ogImage: "/og-image.jpg", // TODO(content) 1200x630 image placed in /public
+      "Gaurav Vishwas is a video editor and creative director in Kota, India. Reels, Shorts, YouTube and ad edits for creators and brands. Watch the showreel.",
+    /** Production origin, no trailing slash. Everything SEO-related derives from this. */
+    url: "https://gaurav-vishwas.vercel.app",
+    ogImage: "/og-image.jpg", // 1200x630 image in /public
+    ogImageAlt: "Gaurav Vishwas, video editor and creative director",
+    /** Words people search for; used in schema `knowsAbout` and llms.txt. */
+    topics: [
+      "Video editing",
+      "Reels editing",
+      "YouTube Shorts editing",
+      "YouTube video editing",
+      "Social media video",
+      "Ad creatives",
+      "Motion graphics",
+      "Color grading",
+      "Sound design",
+      "Creative direction",
+    ],
   },
+
+  // --- Identity for search engines / AI --------------------------------
+  location: {
+    city: "Kota",
+    region: "Rajasthan",
+    country: "India",
+    countryCode: "IN",
+  },
+  /** Current employer, shown in schema (`worksFor`). */
+  company: { name: "JeeVijay Technologies" },
+  /** Visible FAQ; also emitted as FAQPage schema. Keep answers factual. */
+  faq: [
+    {
+      q: "Who is Gaurav Vishwas?",
+      a: "Gaurav Vishwas is a video editor and creative director based in Kota, Rajasthan, India. He is the Creative Director at JeeVijay Technologies and edits reels, YouTube Shorts, YouTube videos and ads for creators and brands.",
+    },
+    {
+      q: "What video editing services does Gaurav Vishwas offer?",
+      a: "Two things: EDIT (concept to final cut for reels, shorts, YouTube videos and ads, with subtitles and creative direction) and FINISH (motion graphics, colour grading, sound design and delivery in every aspect ratio).",
+    },
+    {
+      q: "Which software does he use?",
+      a: "Adobe Premiere Pro for cutting and sound mix, After Effects for motion graphics, Photoshop for thumbnails, Illustrator for vector graphics, and CapCut for fast social edits.",
+    },
+    {
+      q: "Which video formats and platforms are covered?",
+      a: "Instagram Reels, YouTube Shorts, YouTube videos and ads, exported in 9:16, 1:1 and 16:9 so each video fits its platform.",
+    },
+    {
+      q: "How does the editing process work?",
+      a: "Brief and concept, rough cut, rhythm in the cut, sound design, motion graphics, colour and finish, then export and delivery for every platform.",
+    },
+    {
+      q: "Where is Gaurav Vishwas based and how can I hire him?",
+      a: "He is based in Kota, Rajasthan, India. Email gauravvishwas224@gmail.com or call +91 95882 68981 with your project details.",
+    },
+  ] as { q: string; a: string }[],
 
   // --- About ------------------------------------------------------------
   /** Portrait shown above the About text. Image lives in /public. "" hides it. */
-  profile: { src: "/profile.jpg", alt: "Portrait of Gaurav Vishwas" },
+  profile: { src: "/profile.jpg", alt: "Portrait of Gaurav Vishwas, video editor and creative director" },
   about:
-    "I'm a creative director and social media video director from India. I plan, shoot-direct and edit reels, shorts and ads for creators and brands, handling the concept, cut, motion graphics and finishing in the Adobe suite.",
+    "I'm a video editor and creative director from Kota, India. I plan, direct and edit reels, shorts and ads for creators and brands, handling the concept, cut, motion graphics and finishing in the Adobe suite.",
 
   // --- Showreel ---------------------------------------------------------
   showreel: {
