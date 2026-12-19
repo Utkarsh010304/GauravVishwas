@@ -34,7 +34,11 @@ const Scene = () => {
       });
       renderer.setSize(container.width, container.height);
       // Cap at 2: 3x phone screens would render 2.25x the pixels for little visible gain.
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      // Phones cap at 1.5: the canvas is full-viewport, so this cuts the pixels drawn
+      // per frame by ~45% with no visible loss on a small screen.
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio, window.innerWidth < 768 ? 1.5 : 2)
+      );
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
       canvasDiv.current.appendChild(renderer.domElement);
@@ -123,8 +127,26 @@ const Scene = () => {
         landingDiv.addEventListener("touchstart", onTouchStart);
         landingDiv.addEventListener("touchend", onTouchEnd);
       }
+      // Stop drawing while the character is scrolled out of view (the page scrolls
+      // it up and away after "What I do") or the tab is in the background.
+      let inView = true;
+      const visibility =
+        "IntersectionObserver" in window
+          ? new IntersectionObserver(
+              ([entry]) => {
+                inView = entry.isIntersecting && entry.intersectionRatio > 0;
+              },
+              { threshold: [0, 0.01] }
+            )
+          : null;
+      visibility?.observe(renderer.domElement);
+
       const animate = () => {
         rafId = requestAnimationFrame(animate);
+        if (!inView || document.hidden) {
+          clock.getDelta(); // keep the clock current so animation does not jump on return
+          return;
+        }
         if (headBone) {
           handleHeadRotation(
             headBone,
@@ -147,6 +169,7 @@ const Scene = () => {
         disposed = true;
         progress.stop();
         cancelAnimationFrame(rafId);
+        visibility?.disconnect();
         clearTimeout(debounce);
         scene.clear();
         renderer.dispose();

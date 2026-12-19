@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { DRACOLoader, GLTF, GLTFLoader } from "three-stdlib";
+import { DRACOLoader, GLTF, GLTFLoader, MeshoptDecoder } from "three-stdlib";
 import { decryptFile } from "./decrypt";
 
 const setCharacter = (
@@ -11,6 +11,8 @@ const setCharacter = (
   const dracoLoader = new DRACOLoader();
   dracoLoader.setDecoderPath("/draco/");
   loader.setDRACOLoader(dracoLoader);
+  // The model is quantized + meshopt-compressed (1.5 MB -> 0.5 MB).
+  loader.setMeshoptDecoder(MeshoptDecoder());
 
   const loadCharacter = () => {
     return new Promise<GLTF | null>(async (resolve, reject) => {

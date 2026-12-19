@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MdPlayArrow } from "react-icons/md";
 import type { ProjectAspect } from "../data/site";
 
@@ -16,6 +16,29 @@ interface Props {
 
 const WorkImage = ({ image, fallbackImage, label, aspect, onOpen, preview }: Props) => {
   const [previewing, setPreviewing] = useState(false);
+  // Native loading="lazy" does not help inside the smooth-scroll container
+  // (everything counts as "near the viewport"), so every thumbnail used to
+  // download at page load. Only request the image once the card is close.
+  const holderRef = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = holderRef.current;
+    if (!el || !("IntersectionObserver" in window)) {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNear(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "900px 0px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const vertical = aspect === "9:16";
 
   // Only a real mouse hovers, and only when a preview exists and the user has
@@ -36,7 +59,10 @@ const WorkImage = ({ image, fallbackImage, label, aspect, onOpen, preview }: Pro
   const stopPreview = () => setPreviewing(false);
 
   return (
-    <div className={`work-image${vertical ? " work-image--vertical" : ""}`}>
+    <div
+      className={`work-image${vertical ? " work-image--vertical" : ""}`}
+      ref={holderRef}
+    >
       <button
         type="button"
         className="work-image-in"
@@ -51,21 +77,19 @@ const WorkImage = ({ image, fallbackImage, label, aspect, onOpen, preview }: Pro
         {vertical && (
           <img
             className="work-image-bg"
-            src={image}
+            src={near ? image : undefined}
             alt=""
             aria-hidden="true"
-            loading="lazy"
             decoding="async"
             draggable={false}
           />
         )}
         <img
           className="work-image-fg"
-          src={image}
+          src={near ? image : undefined}
           alt=""
           width={vertical ? 720 : 1280}
           height={vertical ? 1280 : 720}
-          loading="lazy"
           decoding="async"
           draggable={false}
           onLoad={(e) => {
