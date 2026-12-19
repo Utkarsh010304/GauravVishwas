@@ -299,6 +299,32 @@ export const site = {
       tools: ["CapCut", "After Effects"],
       result: "85% average view duration", // TODO(content)
     },
+    {
+      id: "p9",
+      title: "Reel Edit One", // TODO(content)
+      category: "Shorts",
+      year: "2026",
+      aspect: "9:16",
+      provider: "youtube",
+      videoId: "4aonmG28uLc",
+      thumb: "/work/thumb-5.svg",
+      role: "Edit, captions, sound",
+      tools: ["CapCut", "After Effects"],
+      result: "Vertical edit made for Reels and Shorts", // TODO(content)
+    },
+    {
+      id: "p10",
+      title: "Reel Edit Two", // TODO(content)
+      category: "Shorts",
+      year: "2026",
+      aspect: "9:16",
+      provider: "youtube",
+      videoId: "2Zdk-zTsuOs",
+      thumb: "/work/thumb-5.svg",
+      role: "Edit, captions, sound",
+      tools: ["CapCut", "After Effects"],
+      result: "Vertical edit made for Reels and Shorts", // TODO(content)
+    },
   ] as Project[],
 
   // --- Tools (cards in "My Toolkit") ------------------------------------
