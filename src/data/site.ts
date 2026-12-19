@@ -207,17 +207,17 @@ export const site = {
       },
     },
     {
-      id: "p2",
-      title: "Product Teaser Short", // TODO(content)
-      category: "Shorts",
+      id: "p8",
+      title: "Featured Edit", // TODO(content)
+      category: "YouTube",
       year: "2026",
-      aspect: "9:16",
+      aspect: "16:9",
       provider: "youtube",
-      videoId: "721YIIXN-3w",
-      thumb: "/work/thumb-2.svg",
-      role: "Edit, captions, sound",
-      tools: ["CapCut", "After Effects"],
-      result: "85% average view duration", // TODO(content)
+      videoId: "0uS_B81mAOY",
+      thumb: "/work/thumb-1.svg",
+      role: "Edit, colour, sound",
+      tools: ["Premiere Pro", "After Effects"],
+      result: "Full edit, grade and sound mix", // TODO(content)
     },
     {
       id: "p3",
@@ -286,6 +286,19 @@ export const site = {
       tools: ["CapCut", "After Effects"],
       result: "Scroll-stopping hook in the first second", // TODO(content)
     },
+    {
+      id: "p2",
+      title: "Product Teaser Short", // TODO(content)
+      category: "Shorts",
+      year: "2026",
+      aspect: "9:16",
+      provider: "youtube",
+      videoId: "721YIIXN-3w",
+      thumb: "/work/thumb-2.svg",
+      role: "Edit, captions, sound",
+      tools: ["CapCut", "After Effects"],
+      result: "85% average view duration", // TODO(content)
+    },
   ] as Project[],
 
   // --- Tools (cards in "My Toolkit") ------------------------------------
@@ -336,25 +349,25 @@ export const site = {
   // --- Experience (Career timeline) ------------------------------------
   experience: [
     {
-      role: "Freelance Video Editor",
+      role: "Freelance Video Editor", // TODO(content) your exact title
       company: "Self-employed",
-      period: "20XX",
+      period: "2023",
       summary:
-        "Edited long-form and short-form content for creators and small brands.", // TODO(content)
+        "Edited reels, shorts and long-form videos for creators and small brands.", // TODO(content)
     },
     {
-      role: "Video Editor",
-      company: "Studio / Agency Name",
-      period: "20XX",
+      role: "Video Editor", // TODO(content) your exact title
+      company: "Flydesign Studio",
+      period: "2024",
       summary:
-        "Delivered ad creatives and social cut-downs on weekly deadlines.", // TODO(content)
+        "Delivered social media videos, reels and ad creatives for the agency's clients.", // TODO(content)
     },
     {
-      role: "Senior Editor",
-      company: "Company Name",
+      role: "Creative Director",
+      company: "JeeVijay Technologies",
       period: "NOW",
       summary:
-        "Leading edits end to end: story, pacing, colour, sound and delivery.", // TODO(content)
+        "Leading social media video from concept to final cut: story, edit, motion graphics and delivery.", // TODO(content)
     },
   ] as ExperienceItem[],
 
